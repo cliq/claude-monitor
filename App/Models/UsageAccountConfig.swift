@@ -63,7 +63,12 @@ struct UsageAccountConfig: Identifiable, Equatable, Sendable {
                                name: accountName(forDirectoryNamed: dir.lastPathComponent),
                                configDir: dir.path)
         }
-        return claude + codex + kimi + zcode
+        let opencode = ConfigDirectoryDiscovery.scanOpenCode(home: home).map { dir in
+            UsageAccountConfig(provider: .opencode,
+                               name: accountName(forDirectoryNamed: dir.lastPathComponent),
+                               configDir: dir.path)
+        }
+        return claude + codex + kimi + zcode + opencode
     }
 
     /// Discovered accounts in the user's preferred order: dirs present in

@@ -41,6 +41,19 @@ enum ConfigDirectoryDiscovery {
              markerFiles: ["v2/credentials.json"])
     }
 
+    /// Returns OpenCode's data directory (`~/.local/share/opencode`) when its
+    /// `auth.json` holds an OpenCode Go key, so OpenCode users without Go don't get
+    /// a permanently failing row. A custom `XDG_DATA_HOME` is invisible to a GUI app.
+    /// Usage-only, kept separate from `scan()` like `scanCodex()`.
+    static func scanOpenCode(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> [URL] {
+        scan(home: home.appendingPathComponent(".local/share"), names: { $0 == "opencode" },
+             markerFiles: ["auth.json"])
+            .filter { dir in
+                guard let data = try? Data(contentsOf: dir.appendingPathComponent("auth.json")) else { return false }
+                return OpenCodeAuthFile.goAPIKey(in: data) != nil
+            }
+    }
+
     private static func scan(home: URL, names: (String) -> Bool, markerFiles: [String]) -> [URL] {
         let fm = FileManager.default
         guard let entries = try? fm.contentsOfDirectory(atPath: home.path) else { return [] }

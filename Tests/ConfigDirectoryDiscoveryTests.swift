@@ -75,4 +75,22 @@ final class ConfigDirectoryDiscoveryTests: XCTestCase {
         XCTAssertEqual(accounts.map(\.provider), [.kimi, .zcode])
         XCTAssertEqual(accounts.map(\.name), ["kimi", "zcode"])
     }
+
+    func test_scanOpenCodeRequiresAGoKey() throws {
+        let dir = home.appendingPathComponent(".local/share/opencode")
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        let auth = dir.appendingPathComponent("auth.json")
+        XCTAssertEqual(ConfigDirectoryDiscovery.scanOpenCode(home: home), [], "no auth file yet")
+
+        try #"{"openai":{"type":"oauth","access":"x"}}"#.write(to: auth, atomically: true, encoding: .utf8)
+        XCTAssertEqual(ConfigDirectoryDiscovery.scanOpenCode(home: home), [], "OpenCode without Go")
+
+        try #"{"opencode-go":{"type":"api","key":"sk-go"}}"#.write(to: auth, atomically: true, encoding: .utf8)
+        XCTAssertEqual(ConfigDirectoryDiscovery.scanOpenCode(home: home).map(\.lastPathComponent), ["opencode"])
+        XCTAssertEqual(ConfigDirectoryDiscovery.scan(home: home), [], "Claude consumers never see it")
+
+        let accounts = UsageAccountConfig.discover(home: home)
+        XCTAssertEqual(accounts.map(\.provider), [.opencode])
+        XCTAssertEqual(accounts.map(\.name), ["opencode"])
+    }
 }

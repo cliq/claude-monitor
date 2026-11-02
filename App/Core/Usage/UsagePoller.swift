@@ -4,7 +4,7 @@ import CoreGraphics
 /// Polls usage for every discovered account — Claude Code via
 /// `ClaudeUsageFetcher` (OAuth endpoint), Codex via `CodexUsageFetcher`
 /// (local app-server), Kimi Code via `KimiUsageFetcher`, ZCode's Z.ai Coding
-/// Plan via `ZCodeUsageFetcher` — and watches the Mac's display power state (mirrored
+/// Plan via `ZCodeUsageFetcher`, OpenCode Go via `OpenCodeUsageFetcher` — and watches the Mac's display power state (mirrored
 /// to the ESP32 panel backlight via `UsageBridgeServer`).
 ///
 /// This class owns the timer, ordered aggregation, `updatedAt`, and the
@@ -49,6 +49,7 @@ final class UsagePoller: ObservableObject {
             .codex: CodexUsageFetcher(),
             .kimi: KimiUsageFetcher(),
             .zcode: ZCodeUsageFetcher(),
+            .opencode: OpenCodeUsageFetcher(),
          ]) {
         self.accountsProvider = accountsProvider
         self.publish = publish
