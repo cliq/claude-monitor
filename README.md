@@ -54,7 +54,7 @@ Get a phone push every time a session needs your attention or finishes via [Prow
 
 ## Usage limits (optional)
 
-Claude Monitor can also show your **usage limits** — the 5-hour session window, the weekly limit, and the weekly Opus limit for every Claude Code account it finds, plus rate-limit windows and monthly spend allowances for OpenAI Codex accounts, and plan quotas for Kimi Code, ZCode (Z.ai Coding Plan) and OpenCode Go logins. Enable it in **Settings → Usage** and pick the accounts you want to track.
+Claude Monitor can also show your **usage limits** — the 5-hour session window, the weekly limit, and the weekly Opus limit for every Claude Code account it finds, plus rate-limit windows and monthly spend allowances for OpenAI Codex accounts, and plan quotas for Kimi Code, ZCode (Z.ai Coding Plan), OpenCode Go and Antigravity CLI logins. Enable it in **Settings → Usage** and pick the accounts you want to track.
 
 <p align="center">
   <img src="docs/images/usage-panel.png" alt="Claude Usage panel showing session, weekly, and Fable limits for three accounts" width="440" />
@@ -70,7 +70,9 @@ For ZCode (`~/.zcode`, Z.ai's desktop coding agent) the app decrypts the Z.ai Co
 
 For OpenCode Go (`~/.local/share/opencode/auth.json`) the app reads the key OpenCode stores and shows the 5-hour, weekly and monthly limits as percentages, which is all the usage endpoint reports — no dollar amounts or per-model split, and Go Plus and Go Teams also show as `GO`. It only reads OpenCode's files, and the endpoint isn't in OpenCode's public docs, so it could change.
 
-Kimi, ZCode and OpenCode sessions don't get dashboard tiles — they only appear in the usage panel.
+For the Antigravity CLI (`agy`, found via `~/.gemini/antigravity-cli`) the app uses the Google login `agy` keeps in the Keychain and shows the 5-hour and weekly limits for each model group Antigravity's Models & Usage screen lists (Gemini models, and Claude and GPT models), plus your Google AI plan. Access tokens last an hour, so when `agy` hasn't renewed one the app renews it itself, in memory only — the Keychain item is never written, and Google doesn't rotate the refresh token, so `agy` stays logged in. The quota endpoint is Antigravity's private API, so it could change. Only the CLI's login is read, not the Antigravity IDE's.
+
+Kimi, ZCode, OpenCode and Antigravity sessions don't get dashboard tiles — they only appear in the usage panel.
 
 Toggle **Open Usage Panel** from the menu bar for a live dashboard of all accounts with reset countdowns. If it takes too much room, **Settings → Usage → Compact layout** collapses each account to a single row.
 
@@ -104,7 +106,7 @@ make monitor      # serial console at 115200 baud
 - macOS 14 or later
 - [Terminal.app](https://support.apple.com/guide/terminal/welcome/mac), [iTerm2](https://iterm2.com), [Orca](https://onorca.dev), or [Chauffeur](https://github.com/cliq/chauffeur)
 - [Claude Code CLI](https://docs.claude.com/en/docs/claude-code), [OpenAI Codex CLI](https://developers.openai.com/codex/cli/) and/or [pi](https://github.com/earendil-works/pi)
-- Optional, for usage limits only: [Kimi Code CLI](https://www.kimi.com/code/docs/en/), the ZCode app and/or [OpenCode](https://opencode.ai) with an OpenCode Go key
+- Optional, for usage limits only: [Kimi Code CLI](https://www.kimi.com/code/docs/en/), the ZCode app, [OpenCode](https://opencode.ai) with an OpenCode Go key and/or the [Antigravity](https://antigravity.google) CLI (`agy`)
 
 ## Install
 

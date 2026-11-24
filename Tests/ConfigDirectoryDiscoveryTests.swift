@@ -93,4 +93,24 @@ final class ConfigDirectoryDiscoveryTests: XCTestCase {
         XCTAssertEqual(accounts.map(\.provider), [.opencode])
         XCTAssertEqual(accounts.map(\.name), ["opencode"])
     }
+
+    func test_scanAntigravityFindsTheCLIStateDirOnly() throws {
+        let gemini = home.appendingPathComponent(".gemini")
+        let ide = gemini.appendingPathComponent("antigravity")
+        try FileManager.default.createDirectory(at: ide, withIntermediateDirectories: true)
+        try "id".write(to: ide.appendingPathComponent("installation_id"), atomically: true, encoding: .utf8)
+        XCTAssertEqual(ConfigDirectoryDiscovery.scanAntigravity(home: home), [], "the IDE's dir is not the CLI's")
+
+        let cli = gemini.appendingPathComponent("antigravity-cli")
+        try FileManager.default.createDirectory(at: cli, withIntermediateDirectories: true)
+        XCTAssertEqual(ConfigDirectoryDiscovery.scanAntigravity(home: home), [], "empty dir, agy never ran")
+
+        try "id".write(to: cli.appendingPathComponent("installation_id"), atomically: true, encoding: .utf8)
+        XCTAssertEqual(ConfigDirectoryDiscovery.scanAntigravity(home: home).map(\.lastPathComponent), ["antigravity-cli"])
+        XCTAssertEqual(ConfigDirectoryDiscovery.scan(home: home), [], "Claude consumers never see it")
+
+        let accounts = UsageAccountConfig.discover(home: home)
+        XCTAssertEqual(accounts.map(\.provider), [.antigravity])
+        XCTAssertEqual(accounts.map(\.name), ["antigravity"])
+    }
 }

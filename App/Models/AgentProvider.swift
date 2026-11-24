@@ -3,7 +3,7 @@ import Foundation
 
 /// Which agent CLI a session/event came from. Events that omit the field are
 /// Claude Code's — the deployed hook.sh predates provider tagging, so absence
-/// must keep decoding as `.claude`. `kimi`, `zcode` and `opencode` only report usage
+/// must keep decoding as `.claude`. `kimi`, `zcode`, `opencode` and `antigravity` only report usage
 /// limits (no session hooks). Raw values are wire schema (usage snapshot,
 /// ESP32 bridge, iOS `/panel`) — never rename them.
 enum AgentProvider: String, Codable, Equatable {
@@ -13,6 +13,7 @@ enum AgentProvider: String, Codable, Equatable {
     case kimi
     case zcode
     case opencode
+    case antigravity
 
     var displayName: String {
         switch self {
@@ -22,6 +23,7 @@ enum AgentProvider: String, Codable, Equatable {
         case .kimi:   return "Kimi"
         case .zcode:  return "ZCode"
         case .opencode: return "OpenCode"
+        case .antigravity: return "Antigravity"
         }
     }
 }

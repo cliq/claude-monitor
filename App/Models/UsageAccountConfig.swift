@@ -30,9 +30,11 @@ struct UsageAccountConfig: Identifiable, Equatable, Sendable {
     }
 
     /// `.claudewho-personal` → "personal", `.claude` → "claude",
-    /// `.codexwho-work` → "work", `.codex` → "codex", `.kimi-code` → "kimi".
+    /// `.codexwho-work` → "work", `.codex` → "codex", `.kimi-code` → "kimi",
+    /// `antigravity-cli` → "antigravity".
     static func accountName(forDirectoryNamed dirName: String) -> String {
         if dirName == ".kimi-code" { return "kimi" }
+        if dirName == "antigravity-cli" { return "antigravity" }
         for (prefix, fallback) in [(".claudewho-", "claude"), (".codexwho-", "codex")] {
             if dirName.hasPrefix(prefix) {
                 let suffix = String(dirName.dropFirst(prefix.count))
@@ -68,7 +70,12 @@ struct UsageAccountConfig: Identifiable, Equatable, Sendable {
                                name: accountName(forDirectoryNamed: dir.lastPathComponent),
                                configDir: dir.path)
         }
-        return claude + codex + kimi + zcode + opencode
+        let antigravity = ConfigDirectoryDiscovery.scanAntigravity(home: home).map { dir in
+            UsageAccountConfig(provider: .antigravity,
+                               name: accountName(forDirectoryNamed: dir.lastPathComponent),
+                               configDir: dir.path)
+        }
+        return claude + codex + kimi + zcode + opencode + antigravity
     }
 
     /// Discovered accounts in the user's preferred order: dirs present in

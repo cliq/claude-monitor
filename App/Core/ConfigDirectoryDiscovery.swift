@@ -54,6 +54,17 @@ enum ConfigDirectoryDiscovery {
             }
     }
 
+    /// Returns the Antigravity CLI's (`agy`) state directory
+    /// (`~/.gemini/antigravity-cli`). The login itself lives in the Keychain and
+    /// isn't checked here — discovery stays a cheap filesystem scan, and a missing
+    /// login surfaces as a "run agy to sign in" error on the row. The IDE's
+    /// sibling `antigravity` dir is not the CLI's. Usage-only, kept separate from
+    /// `scan()` like `scanCodex()`.
+    static func scanAntigravity(home: URL = FileManager.default.homeDirectoryForCurrentUser) -> [URL] {
+        scan(home: home.appendingPathComponent(".gemini"), names: { $0 == "antigravity-cli" },
+             markerFiles: ["installation_id", "settings.json"])
+    }
+
     private static func scan(home: URL, names: (String) -> Bool, markerFiles: [String]) -> [URL] {
         let fm = FileManager.default
         guard let entries = try? fm.contentsOfDirectory(atPath: home.path) else { return [] }
