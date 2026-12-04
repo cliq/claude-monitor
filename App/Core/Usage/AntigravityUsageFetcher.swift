@@ -229,20 +229,14 @@ enum AntigravityKeychain {
 
     /// nil when the item doesn't exist (`security` exit 44: not signed in).
     static func read() throws -> AntigravityCredential? {
-        let proc = Process()
-        proc.executableURL = URL(fileURLWithPath: "/usr/bin/security")
-        proc.arguments = ["find-generic-password", "-s", service, "-a", account, "-w"]
-        let stdout = Pipe()
-        proc.standardOutput = stdout
-        proc.standardError = Pipe()
-        try proc.run()
-        let data = stdout.fileHandleForReading.readDataToEndOfFile()
-        proc.waitUntilExit()
-        if proc.terminationStatus == 44 { return nil }
-        guard proc.terminationStatus == 0 else {
-            throw AntigravityUsageError("couldn't read the Antigravity login from the Keychain (security exit \(proc.terminationStatus))")
+        let result = try ProcessRunner.run("/usr/bin/security",
+                                           ["find-generic-password", "-s", service, "-a", account, "-w"],
+                                           timeout: 15)
+        if result.status == 44 { return nil }
+        guard result.status == 0 else {
+            throw AntigravityUsageError("couldn't read the Antigravity login from the Keychain (security exit \(result.status))")
         }
-        guard let credential = parse(String(decoding: data, as: UTF8.self)) else {
+        guard let credential = parse(String(decoding: result.stdout, as: UTF8.self)) else {
             throw AntigravityUsageError("unrecognized Antigravity login in the Keychain — run agy to sign in again")
         }
         return credential

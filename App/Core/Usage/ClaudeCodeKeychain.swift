@@ -49,22 +49,17 @@ enum ClaudeCodeKeychain {
         return ""
     }
 
+    /// Bounded so a stuck `security` can't wedge the poller (it once sat in
+    /// `write()` for days on a payload larger than the pipe buffer).
+    static let timeout: TimeInterval = 15
+
     private static func run(_ args: [String]) throws -> String {
-        let proc = Process()
-        proc.executableURL = URL(fileURLWithPath: "/usr/bin/security")
-        proc.arguments = args
-        let stdout = Pipe()
-        let stderr = Pipe()
-        proc.standardOutput = stdout
-        proc.standardError = stderr
-        try proc.run()
-        proc.waitUntilExit()
-        let out = String(data: stdout.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-        guard proc.terminationStatus == 0 else {
-            let err = String(data: stderr.fileHandleForReading.readDataToEndOfFile(), encoding: .utf8) ?? ""
-            throw NSError(domain: "ClaudeCodeKeychain", code: Int(proc.terminationStatus),
+        let result = try ProcessRunner.run("/usr/bin/security", args, timeout: timeout)
+        guard result.status == 0 else {
+            let err = String(data: result.stderr, encoding: .utf8) ?? ""
+            throw NSError(domain: "ClaudeCodeKeychain", code: Int(result.status),
                           userInfo: [NSLocalizedDescriptionKey: "security \(args.first ?? "") failed: \(err.prefix(120))"])
         }
-        return out.trimmingCharacters(in: .whitespacesAndNewlines)
+        return (String(data: result.stdout, encoding: .utf8) ?? "").trimmingCharacters(in: .whitespacesAndNewlines)
     }
 }
