@@ -7,6 +7,7 @@ struct AppearanceSettingsView: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 22) {
             sizeSection
+            orderSection
             paletteSection
             badgeSection
             windowSection
@@ -55,6 +56,25 @@ struct AppearanceSettingsView: View {
             }
             .pickerStyle(.segmented)
             .labelsHidden()
+        }
+    }
+
+    // MARK: - Session order
+
+    private var orderSection: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text("Session order").font(.headline)
+            Picker("Session order", selection: $preferences.sessionSortOrder) {
+                ForEach(SessionSortOrder.allCases, id: \.self) { order in
+                    Text(order.displayName).tag(order)
+                }
+            }
+            .pickerStyle(.segmented)
+            .labelsHidden()
+            Text("\"Recently idle first\" keeps working sessions on top, then lists idle sessions by their tile's timer, shortest first, so the stalest end up at the bottom.")
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
     }
 

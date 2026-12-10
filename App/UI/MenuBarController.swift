@@ -112,7 +112,7 @@ final class MenuBarController: NSObject {
     }
 
     private func appendSessionRows(into menu: NSMenu) {
-        let sessions = store.visibleSessions
+        let sessions = SessionOrdering.sorted(store.visibleSessions, by: preferences.sessionSortOrder)
         if sessions.isEmpty {
             let empty = NSMenuItem(title: "No active sessions", action: nil, keyEquivalent: "")
             empty.isEnabled = false

@@ -24,6 +24,8 @@ Clicking a tile brings its Terminal.app, iTerm2, [Orca](https://onorca.dev), or 
 
 The dashboard and the usage panel float above other windows by default; turn off **Keep dashboard and usage panel above other windows** in Settings → Appearance to let other windows cover them.
 
+Tiles appear in the order the monitor first saw their sessions. Set **Session order** to **Recently idle first** in Settings → Appearance to keep working sessions on top and list idle ones by their tile's timer, shortest first, so the stalest sink to the bottom.
+
 ## How it works
 
 1. The app writes a hook script to `~/.claude-monitor/hook.sh` and registers it for six Claude Code hooks (`SessionStart`, `UserPromptSubmit`, `PostToolUse`, `Stop`, `Notification`, `SessionEnd`) in the selected `settings.json` files.

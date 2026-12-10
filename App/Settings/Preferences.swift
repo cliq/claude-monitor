@@ -38,6 +38,11 @@ final class Preferences: ObservableObject {
         didSet { defaults.set(tileSize.rawValue, forKey: Self.tileSizeKey) }
     }
 
+    /// How dashboard tiles (and the menu-bar session rows) are ordered.
+    @Published var sessionSortOrder: SessionSortOrder {
+        didSet { defaults.set(sessionSortOrder.rawValue, forKey: Self.sessionSortOrderKey) }
+    }
+
     /// Dashboard color palette preset.
     @Published var paletteID: PaletteID {
         didSet { defaults.set(paletteID.rawValue, forKey: Self.paletteKey) }
@@ -205,6 +210,7 @@ final class Preferences: ObservableObject {
     private static let onboardedKey         = "onboarded"
     private static let tileSizeKey          = "tileSize"
     private static let paletteKey           = "paletteID"
+    private static let sessionSortOrderKey  = "sessionSortOrder"
     private static let disabledTerminalsKey = "disabledTerminals"
     private static let dashboardFrameKey    = "dashboardWindowFrame"
     private static let usagePanelFrameKey   = "usagePanelWindowFrame"
@@ -252,6 +258,8 @@ final class Preferences: ObservableObject {
         let rawPalette = defaults.string(forKey: Self.paletteKey)  ?? ""
         self.tileSize  = TileSize(rawValue: rawSize)    ?? .medium
         self.paletteID = PaletteID(rawValue: rawPalette) ?? .vibrant
+        self.sessionSortOrder = SessionSortOrder(rawValue: defaults.string(forKey: Self.sessionSortOrderKey) ?? "")
+            ?? .arrival
 
         if let encoded = defaults.string(forKey: Self.dashboardFrameKey) {
             let rect = NSRectFromString(encoded)

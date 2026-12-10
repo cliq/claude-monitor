@@ -16,7 +16,7 @@ struct DashboardView: View {
         let metrics = TileMetrics.resolve(preferences.tileSize)
         let palette = Palette.resolve(preferences.paletteID)
 
-        let sessions = store.visibleSessions
+        let sessions = SessionOrdering.sorted(store.visibleSessions, by: preferences.sessionSortOrder)
 
         return Group {
             if sessions.isEmpty {

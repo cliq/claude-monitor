@@ -51,6 +51,22 @@ final class PreferencesAppearanceTests: XCTestCase {
         XCTAssertEqual(prefs.paletteID, .vibrant)
     }
 
+    func test_sessionSortOrderDefaultsToArrivalAndRoundTrips() {
+        let defaults = makeDefaults()
+        let a = Preferences(defaults: defaults)
+        XCTAssertEqual(a.sessionSortOrder, .arrival)
+        a.sessionSortOrder = .recentlyIdleFirst
+
+        let b = Preferences(defaults: defaults)
+        XCTAssertEqual(b.sessionSortOrder, .recentlyIdleFirst)
+    }
+
+    func test_unknownSessionSortOrderFallsBackToArrival() {
+        let defaults = makeDefaults()
+        defaults.set("byMood", forKey: "sessionSortOrder")
+        XCTAssertEqual(Preferences(defaults: defaults).sessionSortOrder, .arrival)
+    }
+
     func test_windowsFloatOnTopDefaultsToTrueAndRoundTrips() {
         let defaults = makeDefaults()
         let a = Preferences(defaults: defaults)
